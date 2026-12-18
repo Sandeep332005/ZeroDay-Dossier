@@ -1,0 +1,6 @@
+{
+  "name": "ZeroDay Dossier — Hosted CTF Events",
+  "description": "Swiss editorial CTF events directory, challenge dossier inspector, and organizer draft builder combining the ZeroDay Dossier component system with LevelUpCTF event workflows.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
