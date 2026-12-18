@@ -6,6 +6,9 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    // For GitHub Pages project sites the app is served from /<repo>/.
+    // The deploy workflow sets GITHUB_PAGES=true; local dev/build stays at root.
+    base: process.env.GITHUB_PAGES === 'true' ? '/ZeroDay-Dossier/' : '/',
     plugins: [
       react(),
       tailwindcss(),
