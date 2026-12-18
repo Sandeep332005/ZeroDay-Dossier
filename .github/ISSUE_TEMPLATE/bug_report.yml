@@ -1,0 +1,59 @@
+name: 🐛 Bug report
+description: Something in the app or build isn't working as expected.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for taking the time to file a bug! Please fill in as much as you can.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A clear description of the bug, and what you expected instead.
+      placeholder: When I click X in the Challenges module, Y happens, but I expected Z.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: Minimal steps so we can see it too.
+      placeholder: |
+        1. Go to '...'
+        2. Click on '...'
+        3. See error
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Where did you see this?
+      options:
+        - Overview
+        - Events
+        - Challenges
+        - Pipeline
+        - Leaderboard
+        - Enterprise
+        - Host-an-event modal
+        - Build / tooling
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      description: Browser + OS, and whether it's the live demo or a local build.
+      placeholder: Chrome 131 on macOS — live demo
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots / console logs
+      description: Drag images here, or paste any console errors.
+    validations:
+      required: false

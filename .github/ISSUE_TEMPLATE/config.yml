@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 🌐 Live demo
+    url: https://sandeep332005.github.io/ZeroDay-Dossier/
+    about: Try ZeroDay Dossier in your browser before filing an issue.
+  - name: 💬 Questions & ideas (Discussions)
+    url: https://github.com/Sandeep332005/ZeroDay-Dossier/discussions
+    about: For open-ended questions and ideas, start a discussion instead of an issue.

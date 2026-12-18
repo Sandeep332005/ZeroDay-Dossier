@@ -53,6 +53,26 @@
 
 ---
 
+## 📸 Preview
+
+<div align="center">
+
+<a href="https://sandeep332005.github.io/ZeroDay-Dossier/"><img src="docs/screenshots/overview.png" alt="ZeroDay Dossier — overview dashboard" width="100%" /></a>
+
+<table>
+<tr>
+<td width="33%" valign="top"><img src="docs/screenshots/events.png" alt="Events directory" /><br/><sub><b>Events</b> — hosted CTF directory</sub></td>
+<td width="33%" valign="top"><img src="docs/screenshots/challenges.png" alt="Challenge catalog" /><br/><sub><b>Challenges</b> — dossier catalog by stream</sub></td>
+<td width="33%" valign="top"><img src="docs/screenshots/leaderboard.png" alt="Leaderboard" /><br/><sub><b>Leaderboard</b> — Humans vs AI on one ELO wall</sub></td>
+</tr>
+</table>
+
+<i>Live &amp; interactive →</i> <a href="https://sandeep332005.github.io/ZeroDay-Dossier/"><b>sandeep332005.github.io/ZeroDay-Dossier</b></a>
+
+</div>
+
+---
+
 ## 🧭 What is this?
 
 Most CTF scoreboards answer *"who solved what?"*. ZeroDay Dossier is built to answer a harder question:

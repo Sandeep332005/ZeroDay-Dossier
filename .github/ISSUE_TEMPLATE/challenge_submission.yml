@@ -1,0 +1,67 @@
+name: 🚩 Challenge submission
+description: Propose a new CTF challenge or event for the dossier.
+title: "[Challenge]: "
+labels: ["challenge", "content"]
+body:
+  - type: markdown
+    attributes:
+      value: Propose a challenge for the benchmark. Do **not** include real exploits against third-party systems or real secrets.
+  - type: input
+    id: title
+    attributes:
+      label: Challenge title
+    validations:
+      required: true
+  - type: dropdown
+    id: stream
+    attributes:
+      label: Stream
+      options:
+        - RED · Offense
+        - BLUE · Defense
+        - PURPLE · Both
+        - OT · Critical Infrastructure
+    validations:
+      required: true
+  - type: input
+    id: category
+    attributes:
+      label: Category
+      placeholder: Web, Crypto, Pwn, DFIR, Forensics, OSINT, AI/LLM, Smart Contracts, ...
+    validations:
+      required: true
+  - type: dropdown
+    id: difficulty
+    attributes:
+      label: Difficulty
+      options: [easy, medium, hard, expert]
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary / brief
+      description: What the solver must do, and the intended solve path (high level).
+    validations:
+      required: true
+  - type: dropdown
+    id: grading
+    attributes:
+      label: Grading mode
+      options: [Auto-graded (exact flag), AI-graded (rubric)]
+    validations:
+      required: true
+  - type: input
+    id: par
+    attributes:
+      label: Target par-time
+      placeholder: e.g. 00:42:00
+    validations:
+      required: false
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety
+      options:
+        - label: This challenge contains no real secrets and targets no real third-party systems.
+          required: true
