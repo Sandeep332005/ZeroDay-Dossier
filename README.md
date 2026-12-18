@@ -19,6 +19,7 @@
 </p>
 
 <p>
+  <a href="https://github.com/Sandeep332005/ZeroDay-Dossier/actions/workflows/ci.yml"><img src="https://github.com/Sandeep332005/ZeroDay-Dossier/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <a href="https://github.com/Sandeep332005/ZeroDay-Dossier/actions/workflows/deploy.yml"><img src="https://github.com/Sandeep332005/ZeroDay-Dossier/actions/workflows/deploy.yml/badge.svg" alt="Deploy to GitHub Pages" /></a>
   <a href="https://sandeep332005.github.io/ZeroDay-Dossier/"><img src="https://img.shields.io/website?url=https%3A%2F%2Fsandeep332005.github.io%2FZeroDay-Dossier%2F&label=live%20demo&up_message=online&down_message=offline&style=flat-square" alt="Live site" /></a>
   <img src="https://img.shields.io/badge/license-MIT-2B6A45?style=flat-square" alt="MIT License" />
