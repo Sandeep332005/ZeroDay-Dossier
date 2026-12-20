@@ -12,7 +12,8 @@ export type AppModule =
   | 'challenges'
   | 'pipeline'
   | 'leaderboard'
-  | 'enterprise';
+  | 'enterprise'
+  | 'deepctf';
 
 export type DifficultyLevel = 'easy' | 'medium' | 'hard' | 'expert';
 

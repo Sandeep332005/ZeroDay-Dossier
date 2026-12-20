@@ -20,6 +20,7 @@ import { DossierDrawer } from './components/DossierDrawer';
 import { ChallengeDrawer } from './components/ChallengeDrawer';
 import { HostEventModal } from './components/HostEventModal';
 import { Footer } from './components/Footer';
+import { DeepCtfModule } from './components/DeepCtfModule';
 
 const STORAGE_KEYS = {
   registered: 'zd_registered_events_v1',
@@ -52,7 +53,8 @@ export default function App() {
       mod === 'challenges' ||
       mod === 'pipeline' ||
       mod === 'leaderboard' ||
-      mod === 'enterprise'
+      mod === 'enterprise' ||
+      mod === 'deepctf'
     ) {
       return mod;
     }
@@ -243,6 +245,8 @@ export default function App() {
             playerElo={playerElo}
           />
         )}
+
+        {activeModule === 'deepctf' && <DeepCtfModule />}
 
         {activeModule === 'enterprise' && (
           <EnterpriseModule

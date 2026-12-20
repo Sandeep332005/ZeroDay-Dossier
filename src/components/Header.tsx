@@ -11,6 +11,7 @@ interface HeaderProps {
 const NAV_ITEMS: { id: AppModule; label: string }[] = [
   { id: 'events', label: 'Events' },
   { id: 'challenges', label: 'Challenges' },
+  { id: 'deepctf', label: 'DeepCTF' },
   { id: 'pipeline', label: 'Pipeline' },
   { id: 'leaderboard', label: 'Leaderboard' },
   { id: 'enterprise', label: 'Enterprise' },
@@ -42,7 +43,7 @@ export const Header: React.FC<HeaderProps> = ({
           ZERODAY DOSSIER
         </button>
 
-        {/* Zone 2: Concise single-line module navigation (5 items) */}
+        {/* Zone 2: Concise single-line module navigation (6 items) */}
         <nav
           aria-label="Primary navigation"
           className="hidden md:flex items-center gap-7 font-mono text-xs uppercase tracking-wider"
