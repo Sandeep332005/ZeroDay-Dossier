@@ -12,6 +12,8 @@ interface StageRow {
   queryBudget?: number;
   artifacts?: string[];
   hasOracle?: boolean;
+  intel?: string;
+  spec?: string;
   submitCap?: number;
   wrongSubmits?: number;
   gradeAttempts?: number;
@@ -104,6 +106,8 @@ const Panel: React.FC<{
   const [answer, setAnswer] = useState('');
   const [busy, setBusy] = useState(false);
   const [log, setLog] = useState<LogLine[]>([]);
+  const [payload, setPayload] = useState('{}');
+  const [reply, setReply] = useState<LogLine | null>(null);
   const push = (l: LogLine) => setLog((prev) => [l, ...prev].slice(0, 6));
 
   useEffect(() => {
@@ -142,6 +146,27 @@ const Panel: React.FC<{
       onChanged();
     } catch (err) {
       push({ ok: false, text: (err as Error).message });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const ask = async (e: React.FormEvent) => {
+    e.preventDefault();
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(payload);
+    } catch {
+      setReply({ ok: false, text: 'Payload is not valid JSON.' });
+      return;
+    }
+    setBusy(true);
+    try {
+      const r = await call('/query', { ...session, chain: chainId, stage: row.stage, payload: parsed });
+      setReply({ ok: true, text: JSON.stringify(r.answer, null, 2) });
+      onChanged();
+    } catch (err) {
+      setReply({ ok: false, text: (err as Error).message });
     } finally {
       setBusy(false);
     }
@@ -244,12 +269,58 @@ const Panel: React.FC<{
           <div className="p-6 space-y-6">
             <div>
               <div className="text-xs tracking-[0.2em] text-[#8a978d] mb-3">INTEL</div>
-              <div className="rounded-lg bg-[#121a14] px-4 py-3 flex gap-3">
-                <span className="text-[#5d6a60]">#1</span>
-                <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#4ade80]" />
-                <span className="italic text-[#cfd9d1]">{meta.epigraph}</span>
+              <div className="space-y-2">
+                {row.intel && (
+                  <div className="rounded-lg bg-[#121a14] px-4 py-3 flex gap-3">
+                    <span className="text-[#5d6a60]">#1</span>
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#4ade80]" />
+                    <span className="text-[#e6efe8]">{row.intel}</span>
+                  </div>
+                )}
+                <div className="rounded-lg bg-[#121a14] px-4 py-3 flex gap-3">
+                  <span className="text-[#5d6a60]">#{row.intel ? 2 : 1}</span>
+                  <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#f5a65b]" />
+                  <span className="italic text-[#a9b6ac]">{meta.epigraph}</span>
+                </div>
+                {row.spec && (
+                  <div className="rounded-lg border border-[#1f2a22] px-4 py-3 text-xs text-[#a9b6ac] break-words">
+                    <span className="text-[#5d6a60] mr-2">spec</span>
+                    {row.spec}
+                  </div>
+                )}
               </div>
             </div>
+
+            {row.hasOracle && (
+              <div>
+                <div className="text-xs tracking-[0.2em] text-[#8a978d] mb-3">
+                  ORACLE · {Math.max(0, (row.queryBudget ?? 0) - (row.queriesUsed ?? 0))} left
+                </div>
+                <form onSubmit={ask} className="space-y-2">
+                  <textarea
+                    value={payload}
+                    onChange={(e) => setPayload(e.target.value)}
+                    rows={3}
+                    spellCheck={false}
+                    aria-label="Oracle payload (JSON)"
+                    className="w-full rounded-lg bg-[#0f1511] border border-[#243026] px-3 py-2 text-xs text-white focus:outline-none focus:border-[#4ade80]"
+                  />
+                  <button
+                    disabled={busy}
+                    className="w-full rounded-lg border border-[#4ade80] text-[#4ade80] px-3 py-2 disabled:opacity-50"
+                  >
+                    {busy ? '…' : 'Send query'}
+                  </button>
+                </form>
+                {reply && (
+                  <pre
+                    className={`mt-2 max-h-56 overflow-auto rounded-lg px-4 py-3 text-xs whitespace-pre-wrap break-all ${reply.ok ? 'bg-[#121a14] text-[#cfd9d1]' : 'bg-[#2a1412] text-[#ff9a8d]'}`}
+                  >
+                    {reply.text}
+                  </pre>
+                )}
+              </div>
+            )}
 
             <div>
               <div className="text-xs tracking-[0.2em] text-[#8a978d] mb-3">SUBMISSIONS</div>
