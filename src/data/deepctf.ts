@@ -2,7 +2,7 @@
 // flag is checked by the deepctf server, never in the browser.
 
 // Where the deepctf server is reachable. Change this one line if the server moves.
-export const DEEPCTF_API = 'https://representation-supported-food-cake.trycloudflare.com';
+export const DEEPCTF_API = 'https://contracting-boss-sensitive-jobs.trycloudflare.com';
 
 export interface DeepChainMeta {
   id: string;
