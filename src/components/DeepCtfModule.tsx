@@ -12,12 +12,12 @@ interface StageRow {
   queryBudget?: number;
   artifacts?: string[];
   hasOracle?: boolean;
-  intel?: string;
-  spec?: string;
   submitCap?: number;
   wrongSubmits?: number;
   gradeAttempts?: number;
   gradesUsed?: number;
+  intel?: string;
+  spec?: string;
 }
 
 interface Session {
@@ -32,6 +32,8 @@ interface LogLine {
 
 const SESSION_KEY = 'zd_deepctf_session_v1';
 const STAGES_PER_CHAIN = 5;
+
+const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
 function loadSession(): Session | null {
   try {
@@ -85,13 +87,7 @@ async function downloadArtifact(s: Session, chain: string, stage: string, name: 
   URL.revokeObjectURL(url);
 }
 
-const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
-
-const TIER_CLASS: Record<DeepTier, string> = {
-  medium: 'text-[#7ee2a8] border-[#2c5a3e]',
-  hard: 'text-[#f5a65b] border-[#6b4a26]',
-  expert: 'text-[#ff7a6b] border-[#6e2d27]',
-};
+const TIER_LABEL: Record<DeepTier, string> = { medium: 'MEDIUM', hard: 'HARD', expert: 'EXPERT' };
 
 const Panel: React.FC<{
   chainId: string;
@@ -190,198 +186,215 @@ const Panel: React.FC<{
         ? plural(Math.max(0, row.gradeAttempts - (row.gradesUsed ?? 0)), 'grade') + ' left'
         : null;
   const open = !row.solved && !row.burned;
-
-  const Row: React.FC<{ k: string; children: React.ReactNode }> = ({ k, children }) => (
-    <div className="flex items-start justify-between gap-4 py-3 border-b border-[#1f2a22] last:border-b-0">
-      <span className="text-[#8a978d]">{k}</span>
-      <span className="text-right text-[#e6efe8]">{children}</span>
-    </div>
-  );
+  const left = Math.max(0, (row.queryBudget ?? 0) - (row.queriesUsed ?? 0));
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-start md:items-center justify-center p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 bg-ink/40 flex items-start md:items-center justify-center p-4 overflow-y-auto"
       onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-label={`${row.stage} ${row.title}`}
+      role="presentation"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-4xl rounded-2xl border border-[#243026] bg-[#0b0f0c] text-[#e6efe8] font-mono text-sm shadow-[0_0_80px_rgba(74,222,128,0.08)]"
+        role="dialog"
+        aria-modal="true"
+        aria-label={`${row.stage} ${row.title}`}
+        className="bg-paper border-2 border-ink w-full max-w-4xl"
       >
-        <div className="flex items-center justify-between gap-4 px-6 py-4 border-b border-[#1f2a22]">
-          <span className="text-[#a9b6ac] truncate">
-            deepctf › {meta.category} › {row.stage}
+        <div className="px-6 py-3.5 border-b border-ink bg-paper-alt flex items-center justify-between">
+          <span className="font-mono text-xs text-ink-muted truncate">
+            deepctf &gt; {meta.category} &gt; {row.stage}
           </span>
-          <span className="flex items-center gap-4 shrink-0">
-            <span className={row.solved ? 'text-[#4ade80]' : row.burned ? 'text-[#ff7a6b]' : 'text-[#a9b6ac]'}>
+          <div className="flex items-center gap-4 shrink-0">
+            <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-ink-muted">
+              <span className={`w-2 h-2 inline-block ${row.burned ? 'bg-vermilion' : 'bg-sage'}`} />
               {status}
             </span>
-            <button onClick={onClose} className="text-[#8a978d] hover:text-white" aria-label="Close">
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close"
+              className="w-8 h-8 inline-flex items-center justify-center border border-ink bg-paper text-ink hover:bg-vermilion hover:text-paper hover:border-vermilion transition-colors"
+            >
               ✕
             </button>
-          </span>
+          </div>
         </div>
 
-        <div className="px-6 pt-5">
-          <h3 className="font-headline text-2xl font-bold text-white">{row.title}</h3>
+        <div className="px-6 pt-5 pb-4 border-b border-rule">
+          <h3 className="font-headline text-2xl font-bold text-ink">{row.title}</h3>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2">
-          <div className="p-6 md:border-r border-[#1f2a22]">
-            <div className="rounded-xl border border-[#1f2a22] bg-[#0f1511] px-5 py-1">
-              <Row k="Category">
-                <span className="px-2 py-0.5 rounded-md border border-[#2c5a3e] text-[#7ee2a8]">{meta.category}</span>
-              </Row>
-              <Row k="Tier">
-                <span className={`px-2 py-0.5 rounded-md border ${TIER_CLASS[tier]}`}>{tier}</span>
-              </Row>
-              <Row k="Points">{points}</Row>
-              <Row k="Flag">
-                <span className="text-[#f5a65b]">dynamic · per player</span>
-              </Row>
-              <Row k="Mode">{row.kind === 'key' ? 'answer' : 'graded upload'}</Row>
+        <div className="p-6 grid grid-cols-1 md:grid-cols-12 gap-6">
+          <div className="md:col-span-5 bg-paper-alt border border-ink p-4 h-fit">
+            <dl className="divide-y divide-rule font-mono text-xs">
+              <div className="py-2.5 flex items-center justify-between">
+                <dt className="text-ink-muted">Category</dt>
+                <dd className="px-2 py-0.5 bg-sage-soft text-sage border border-sage font-semibold">{meta.category}</dd>
+              </div>
+              <div className="py-2.5 flex items-center justify-between">
+                <dt className="text-ink-muted">Tier</dt>
+                <dd className="px-2 py-0.5 bg-paper text-ink border border-ink font-semibold">{tier}</dd>
+              </div>
+              <div className="py-2.5 flex items-center justify-between tabular-nums">
+                <dt className="text-ink-muted">Points</dt>
+                <dd className="font-semibold text-ink">{points}</dd>
+              </div>
+              <div className="py-2.5 flex items-center justify-between">
+                <dt className="text-ink-muted">Flag</dt>
+                <dd className="text-vermilion font-medium">dynamic · per player</dd>
+              </div>
+              <div className="py-2.5 flex items-center justify-between">
+                <dt className="text-ink-muted">Mode</dt>
+                <dd className="text-ink">{row.kind === 'key' ? 'answer' : 'graded upload'}</dd>
+              </div>
               {row.hasOracle && (
-                <Row k="Oracle">
-                  {row.queriesUsed ?? 0} / {row.queryBudget ?? 0} queries
-                </Row>
+                <div className="py-2.5 flex items-center justify-between tabular-nums">
+                  <dt className="text-ink-muted">Oracle</dt>
+                  <dd className="text-ink font-semibold">
+                    {row.queriesUsed ?? 0} / {row.queryBudget ?? 0} queries
+                  </dd>
+                </div>
               )}
-              <Row k="Attachments">
-                {row.artifacts && row.artifacts.length > 0 ? (
-                  <span className="flex flex-col items-end gap-1">
-                    {row.artifacts.map((a) => (
-                      <button key={a} onClick={() => void fetchFile(a)} className="underline hover:text-[#4ade80]">
-                        {a}
-                      </button>
-                    ))}
-                  </span>
-                ) : (
-                  <span className="text-[#5d6a60]">none</span>
-                )}
-              </Row>
-              <Row k="Round">
-                {chainId === 'capstone' ? 'Final' : `Stage ${index + 1} of ${STAGES_PER_CHAIN}`}
-              </Row>
-            </div>
+              <div className="py-2.5 flex items-start justify-between gap-3">
+                <dt className="text-ink-muted">Attachments</dt>
+                <dd className="text-right">
+                  {row.artifacts && row.artifacts.length > 0 ? (
+                    <span className="flex flex-col items-end gap-1">
+                      {row.artifacts.map((a) => (
+                        <button
+                          key={a}
+                          type="button"
+                          onClick={() => void fetchFile(a)}
+                          className="text-ink underline hover:text-vermilion"
+                        >
+                          {a}
+                        </button>
+                      ))}
+                    </span>
+                  ) : (
+                    <span className="text-ink-muted">none</span>
+                  )}
+                </dd>
+              </div>
+              <div className="py-2.5 flex items-center justify-between">
+                <dt className="text-ink-muted">Round</dt>
+                <dd className="text-ink">{chainId === 'capstone' ? 'Final' : `Stage ${index + 1} of ${STAGES_PER_CHAIN}`}</dd>
+              </div>
+            </dl>
           </div>
 
-          <div className="p-6 space-y-6">
-            <div>
-              <div className="text-xs tracking-[0.2em] text-[#8a978d] mb-3">INTEL</div>
-              <div className="space-y-2">
-                {row.intel && (
-                  <div className="rounded-lg bg-[#121a14] px-4 py-3 flex gap-3">
-                    <span className="text-[#5d6a60]">#1</span>
-                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#4ade80]" />
-                    <span className="text-[#e6efe8]">{row.intel}</span>
-                  </div>
-                )}
-                <div className="rounded-lg bg-[#121a14] px-4 py-3 flex gap-3">
-                  <span className="text-[#5d6a60]">#{row.intel ? 2 : 1}</span>
-                  <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#f5a65b]" />
-                  <span className="italic text-[#a9b6ac]">{meta.epigraph}</span>
+          <div className="md:col-span-7 flex flex-col gap-5">
+            <div className="flex flex-col gap-2.5">
+              <div className="font-mono text-[11px] uppercase tracking-widest text-ink-muted">INTEL</div>
+              {row.intel && (
+                <div className="bg-paper-alt border border-rule p-3 font-mono text-xs text-ink flex items-start gap-2.5">
+                  <span className="text-ink-muted">#1</span>
+                  <span className="w-2 h-2 bg-sage inline-block mt-1 shrink-0" />
+                  <span>{row.intel}</span>
                 </div>
-                {row.spec && (
-                  <div className="rounded-lg border border-[#1f2a22] px-4 py-3 text-xs text-[#a9b6ac] break-words">
-                    <span className="text-[#5d6a60] mr-2">spec</span>
-                    {row.spec}
-                  </div>
-                )}
+              )}
+              <div className="bg-paper-alt border border-rule p-3 font-mono text-xs text-ink flex items-start gap-2.5">
+                <span className="text-ink-muted">#{row.intel ? 2 : 1}</span>
+                <span className="w-2 h-2 bg-vermilion inline-block mt-1 shrink-0" />
+                <span className="font-serif italic text-sm">{meta.epigraph}</span>
               </div>
+              {row.spec && (
+                <div className="bg-paper border border-rule p-3 font-mono text-[11px] text-ink-muted leading-relaxed break-words">
+                  <span className="text-ink font-semibold mr-1">spec</span>
+                  {row.spec}
+                </div>
+              )}
             </div>
 
             {row.hasOracle && (
-              <div>
-                <div className="text-xs tracking-[0.2em] text-[#8a978d] mb-3">
-                  ORACLE · {Math.max(0, (row.queryBudget ?? 0) - (row.queriesUsed ?? 0))} left
+              <form onSubmit={ask} className="flex flex-col gap-2">
+                <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-widest text-ink-muted">
+                  <span>ORACLE</span>
+                  <span className="tabular-nums">{left} left</span>
                 </div>
-                <form onSubmit={ask} className="space-y-2">
-                  <textarea
-                    value={payload}
-                    onChange={(e) => setPayload(e.target.value)}
-                    rows={3}
-                    spellCheck={false}
-                    aria-label="Oracle payload (JSON)"
-                    className="w-full rounded-lg bg-[#0f1511] border border-[#243026] px-3 py-2 text-xs text-white focus:outline-none focus:border-[#4ade80]"
-                  />
-                  <button
-                    disabled={busy}
-                    className="w-full rounded-lg border border-[#4ade80] text-[#4ade80] px-3 py-2 disabled:opacity-50"
-                  >
-                    {busy ? '…' : 'Send query'}
-                  </button>
-                </form>
+                <textarea
+                  value={payload}
+                  onChange={(e) => setPayload(e.target.value)}
+                  rows={2}
+                  spellCheck={false}
+                  aria-label="Oracle payload (JSON)"
+                  className="w-full bg-paper-alt border border-ink p-3 font-mono text-xs text-ink rounded-none focus:outline-none focus:bg-paper focus:border-vermilion focus:ring-1 focus:ring-vermilion"
+                />
+                <button
+                  type="submit"
+                  disabled={busy}
+                  className="w-full bg-paper text-sage border border-sage py-2 font-mono text-xs font-semibold uppercase tracking-wider rounded-none hover:bg-sage hover:text-paper transition-colors disabled:opacity-50"
+                >
+                  {busy ? '…' : 'Send query'}
+                </button>
                 {reply && (
                   <pre
-                    className={`mt-2 max-h-56 overflow-auto rounded-lg px-4 py-3 text-xs whitespace-pre-wrap break-all ${reply.ok ? 'bg-[#121a14] text-[#cfd9d1]' : 'bg-[#2a1412] text-[#ff9a8d]'}`}
+                    className={`max-h-56 overflow-auto border p-3 font-mono text-[11px] whitespace-pre-wrap break-all ${reply.ok ? 'bg-paper-alt border-rule text-ink' : 'bg-vermilion-soft border-vermilion text-vermilion'}`}
                   >
                     {reply.text}
                   </pre>
                 )}
-              </div>
+              </form>
             )}
 
-            <div>
-              <div className="text-xs tracking-[0.2em] text-[#8a978d] mb-3">SUBMISSIONS</div>
-              <div className="space-y-2">
-                <div className="rounded-lg bg-[#121a14] px-4 py-2.5 flex gap-3 items-center">
-                  <span className="text-[#5d6a60]">live</span>
-                  <span className="h-2 w-2 rounded-full bg-[#4ade80]" />
-                  <span>
-                    flag format <span className="text-white">ZD{'{…}'}</span>
-                  </span>
-                </div>
-                {triesLeft && open && (
-                  <div className="rounded-lg bg-[#121a14] px-4 py-2.5 flex gap-3 items-center">
-                    <span className="text-[#5d6a60]">live</span>
-                    <span className="h-2 w-2 rounded-full bg-[#f5a65b]" />
-                    <span>{triesLeft}</span>
-                  </div>
-                )}
-
-                {open && row.kind === 'key' && (
-                  <form onSubmit={submit} className="flex gap-2 pt-1">
-                    <input
-                      value={answer}
-                      onChange={(e) => setAnswer(e.target.value)}
-                      placeholder="answer"
-                      maxLength={512}
-                      className="flex-1 min-w-0 rounded-lg bg-[#0f1511] border border-[#243026] px-3 py-2 text-white placeholder:text-[#5d6a60] focus:outline-none focus:border-[#4ade80]"
-                    />
-                    <button
-                      disabled={busy}
-                      className="rounded-lg bg-[#f5a65b] text-black font-semibold px-4 py-2 disabled:opacity-50"
-                    >
-                      {busy ? '…' : 'Submit'}
-                    </button>
-                  </form>
-                )}
-                {open && row.kind === 'grade' && (
-                  <label className="flex items-center justify-center gap-2 rounded-lg border border-dashed border-[#2c5a3e] px-4 py-3 cursor-pointer hover:border-[#4ade80]">
-                    {busy ? 'Grading…' : 'Upload .json / .npy for grading'}
-                    <input
-                      type="file"
-                      accept=".json,.npy"
-                      className="hidden"
-                      disabled={busy}
-                      onChange={(e) => {
-                        void upload(e.target.files?.[0]);
-                        e.target.value = '';
-                      }}
-                    />
-                  </label>
-                )}
-
-                {log.map((l, i) => (
-                  <div
-                    key={i}
-                    className={`rounded-lg px-4 py-2.5 break-all ${l.ok ? 'bg-[#10291a] text-[#4ade80]' : 'bg-[#2a1412] text-[#ff9a8d]'}`}
-                  >
-                    {l.text}
-                  </div>
-                ))}
+            <div className="flex flex-col gap-2">
+              <div className="font-mono text-[11px] uppercase tracking-widest text-ink-muted">SUBMISSIONS</div>
+              <div className="bg-paper-alt border border-rule px-3 py-2 font-mono text-xs flex items-center gap-2">
+                <span className="text-ink-muted">live</span>
+                <span className="w-2 h-2 bg-sage inline-block" />
+                <span className="text-ink">flag format ZD{'{...}'}</span>
               </div>
+              {triesLeft && open && (
+                <div className="bg-paper-alt border border-rule px-3 py-2 font-mono text-xs flex items-center gap-2">
+                  <span className="text-ink-muted">live</span>
+                  <span className="w-2 h-2 bg-vermilion inline-block" />
+                  <span className="text-ink">{triesLeft}</span>
+                </div>
+              )}
+
+              {open && row.kind === 'key' && (
+                <form onSubmit={submit} className="flex gap-2 pt-1">
+                  <input
+                    value={answer}
+                    onChange={(e) => setAnswer(e.target.value)}
+                    placeholder="answer"
+                    maxLength={512}
+                    className="flex-1 min-w-0 bg-paper border border-ink px-3.5 py-2 font-mono text-xs text-ink placeholder:text-ink-muted/70 rounded-none focus:outline-none focus:border-vermilion focus:ring-1 focus:ring-vermilion"
+                  />
+                  <button
+                    type="submit"
+                    disabled={busy}
+                    className="bg-vermilion text-paper border border-vermilion px-5 py-2 font-mono text-xs font-semibold uppercase tracking-wider rounded-none hover:bg-ink hover:border-ink transition-colors disabled:opacity-50"
+                  >
+                    {busy ? '…' : 'Submit'}
+                  </button>
+                </form>
+              )}
+              {open && row.kind === 'grade' && (
+                <label className="flex items-center justify-center gap-2 border border-dashed border-sage px-4 py-3 font-mono text-xs uppercase tracking-wider text-sage cursor-pointer hover:bg-sage-soft">
+                  {busy ? 'Grading…' : 'Upload .json / .npy for grading'}
+                  <input
+                    type="file"
+                    accept=".json,.npy"
+                    className="hidden"
+                    disabled={busy}
+                    onChange={(e) => {
+                      void upload(e.target.files?.[0]);
+                      e.target.value = '';
+                    }}
+                  />
+                </label>
+              )}
+
+              {log.map((l, i) => (
+                <div
+                  key={i}
+                  className={`border px-3 py-2 font-mono text-xs break-all ${l.ok ? 'bg-sage-soft border-sage text-sage' : 'bg-vermilion-soft border-vermilion text-vermilion'}`}
+                >
+                  {l.text}
+                </div>
+              ))}
             </div>
           </div>
         </div>
@@ -437,9 +450,7 @@ export const DeepCtfModule: React.FC = () => {
 
   const score = chains
     ? DEEP_CHAINS.reduce(
-        (sum, c) =>
-          sum +
-          (chains[c.id] ?? []).reduce((n, r, i) => n + (r.solved ? stageTier(c.id, i).points : 0), 0),
+        (sum, c) => sum + (chains[c.id] ?? []).reduce((n, r, i) => n + (r.solved ? stageTier(c.id, i).points : 0), 0),
         0
       )
     : 0;
@@ -449,94 +460,104 @@ export const DeepCtfModule: React.FC = () => {
   const openIndex = openTile && chains ? (chains[openTile.chain] ?? []).findIndex((r) => r.stage === openTile.stage) : -1;
 
   return (
-    <section className="rounded-3xl bg-[#080b09] text-[#e6efe8] px-5 py-10 md:px-10 md:py-12 font-mono shadow-xl">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end pb-8 border-b border-[#1f2a22]">
-        <div className="lg:col-span-8">
-          <span className="text-xs tracking-[0.25em] text-[#8a978d]">DEEPCTF · LIVE RANGE</span>
-          <h2 className="font-headline text-4xl md:text-5xl font-bold tracking-tight mt-3 text-white">
-            Five systems. One report.
-          </h2>
-          <p className="mt-4 max-w-2xl font-serif text-lg italic text-[#a9b6ac]">
+    <div className="flex flex-col gap-8">
+      <section className="border-b-2 border-ink pb-6 flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div>
+          <div className="flex items-center gap-2.5 mb-2">
+            <span className="inline-block w-2 h-2 bg-sage" />
+            <p className="font-mono text-xs uppercase tracking-widest text-vermilion font-semibold">DeepCTF · Live Range</p>
+          </div>
+          <h1 className="font-headline text-4xl font-bold tracking-tight text-ink text-balance">Five systems. One report.</h1>
+          <p className="mt-2 font-serif italic text-lg text-ink-muted text-pretty">
             “The model told you everything. You just weren’t listening.”
           </p>
         </div>
-        <div className="lg:col-span-4 flex lg:justify-end gap-6 text-sm">
-          {session ? (
-            <div className="text-right space-y-1">
-              <div className="text-white">{session.handle}</div>
-              <div className="text-[#8a978d]">
-                {score} pts · {captured} captured
-              </div>
-              <div className="flex gap-4 justify-end text-xs">
-                <button onClick={() => void refresh(session)} className="underline text-[#a9b6ac] hover:text-white">
-                  refresh
-                </button>
-                <button onClick={signOut} className="underline text-[#a9b6ac] hover:text-white">
-                  sign out
-                </button>
-              </div>
+
+        {session && (
+          <div className="bg-paper-alt border border-ink px-5 py-3.5 font-mono text-xs flex flex-col items-start md:items-end gap-1.5 tabular-nums">
+            <div className="flex items-center gap-2">
+              <span className="w-2 h-2 bg-sage inline-block" />
+              <span className="font-semibold text-ink">{session.handle}</span>
             </div>
-          ) : (
-            <span className="text-[#8a978d]">dynamic flags · per player</span>
-          )}
-        </div>
-      </div>
+            <div className="text-ink-muted">
+              {score} pts · {captured} captured
+            </div>
+            <div className="flex items-center gap-3 pt-1 border-t border-rule w-full md:justify-end">
+              <button type="button" onClick={() => void refresh(session)} className="text-ink hover:text-vermilion underline underline-offset-4">
+                refresh
+              </button>
+              <button type="button" onClick={signOut} className="text-ink-muted hover:text-vermilion underline underline-offset-4">
+                sign out
+              </button>
+            </div>
+          </div>
+        )}
+      </section>
 
       {!session && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
-          <form
-            method="post"
-            action={`${DEEPCTF_API}/register`}
-            className="rounded-2xl border border-[#243026] bg-[#0f1511] p-6 space-y-3"
-          >
-            <div className="text-xs tracking-[0.2em] text-[#8a978d]">01 · ENLIST</div>
-            <p className="text-sm text-[#a9b6ac]">Pick a name. The kit holds your token: keep it.</p>
-            <input
-              name="name"
-              required
-              pattern="[a-z0-9][a-z0-9_\-]{2,23}"
-              title="3-24 characters: lowercase letters, digits, - or _"
-              placeholder="player name"
-              className="w-full rounded-lg bg-[#0b0f0c] border border-[#243026] px-3 py-2 text-white placeholder:text-[#5d6a60] focus:outline-none focus:border-[#4ade80]"
-            />
-            <button className="w-full rounded-lg bg-[#f5a65b] text-black font-semibold px-3 py-2">Download kit</button>
+        <section className="grid grid-cols-1 md:grid-cols-2 gap-6 pb-8 border-b border-rule">
+          <form method="post" action={`${DEEPCTF_API}/register`} className="bg-paper-alt border border-ink p-6 flex flex-col justify-between gap-4">
+            <div>
+              <p className="font-mono text-xs uppercase tracking-widest text-ink-muted mb-1">01 · ENLIST</p>
+              <p className="font-serif text-sm text-ink">Pick a name. The kit holds your token: keep it.</p>
+            </div>
+            <div className="flex flex-col gap-3">
+              <input
+                name="name"
+                required
+                pattern="[a-z0-9][a-z0-9_\-]{2,23}"
+                title="3-24 characters: lowercase letters, digits, - or _"
+                placeholder="player name"
+                className="w-full bg-paper border border-ink px-3.5 py-2.5 font-mono text-xs text-ink placeholder:text-ink-muted/70 rounded-none focus:outline-none focus:border-vermilion focus:ring-1 focus:ring-vermilion"
+              />
+              <button className="w-full bg-vermilion text-paper border border-vermilion px-4 py-2.5 font-mono text-xs font-medium uppercase tracking-wider rounded-none hover:bg-ink hover:border-ink transition-colors">
+                Download kit
+              </button>
+            </div>
           </form>
-          <form onSubmit={signIn} className="rounded-2xl border border-[#243026] bg-[#0f1511] p-6 space-y-3">
-            <div className="text-xs tracking-[0.2em] text-[#8a978d]">02 · REPORT IN</div>
-            <p className="text-sm text-[#a9b6ac]">Handle and token, from credentials.txt.</p>
-            <input
-              value={handle}
-              onChange={(e) => setHandle(e.target.value)}
-              placeholder="handle"
-              autoComplete="username"
-              className="w-full rounded-lg bg-[#0b0f0c] border border-[#243026] px-3 py-2 text-white placeholder:text-[#5d6a60] focus:outline-none focus:border-[#4ade80]"
-            />
-            <input
-              value={token}
-              onChange={(e) => setToken(e.target.value)}
-              placeholder="token"
-              type="password"
-              autoComplete="current-password"
-              className="w-full rounded-lg bg-[#0b0f0c] border border-[#243026] px-3 py-2 text-white placeholder:text-[#5d6a60] focus:outline-none focus:border-[#4ade80]"
-            />
-            <button className="w-full rounded-lg border border-[#4ade80] text-[#4ade80] px-3 py-2">Sign in</button>
+
+          <form onSubmit={signIn} className="bg-paper-alt border border-ink p-6 flex flex-col justify-between gap-4">
+            <div>
+              <p className="font-mono text-xs uppercase tracking-widest text-ink-muted mb-1">02 · REPORT IN</p>
+              <p className="font-serif text-sm text-ink">Handle and token, from credentials.txt.</p>
+            </div>
+            <div className="flex flex-col gap-3">
+              <input
+                value={handle}
+                onChange={(e) => setHandle(e.target.value)}
+                placeholder="handle"
+                autoComplete="username"
+                className="w-full bg-paper border border-ink px-3.5 py-2 font-mono text-xs text-ink placeholder:text-ink-muted/70 rounded-none focus:outline-none focus:border-vermilion focus:ring-1 focus:ring-vermilion"
+              />
+              <input
+                value={token}
+                onChange={(e) => setToken(e.target.value)}
+                placeholder="token"
+                type="password"
+                autoComplete="current-password"
+                className="w-full bg-paper border border-ink px-3.5 py-2 font-mono text-xs text-ink placeholder:text-ink-muted/70 rounded-none focus:outline-none focus:border-vermilion focus:ring-1 focus:ring-vermilion"
+              />
+              <button className="w-full bg-paper text-sage border border-sage px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wider rounded-none hover:bg-sage hover:text-paper transition-colors">
+                Sign in
+              </button>
+            </div>
           </form>
-        </div>
+        </section>
       )}
 
-      {error && <p className="mt-6 text-sm text-[#ff9a8d]">{error}</p>}
+      {error && <p className="font-mono text-sm text-vermilion">{error}</p>}
 
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 mt-10">
-        <div className="xl:col-span-9 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+      <section className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
+        <div className="xl:col-span-9 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
           {DEEP_CHAINS.map((c) => {
             const rows = chains?.[c.id];
             const n = c.id === 'capstone' ? 1 : STAGES_PER_CHAIN;
             return (
-              <div key={c.id} className="space-y-3">
-                <div className="pb-2 border-b border-[#1f2a22]">
-                  <div className="text-white font-semibold truncate">{c.name}</div>
-                  <div className="text-xs text-[#7ee2a8]">{c.category}</div>
-                </div>
+              <div key={c.id} className="flex flex-col gap-3">
+                <header className="border-b border-ink pb-2">
+                  <h2 className="font-headline text-sm font-bold text-ink">{c.name}</h2>
+                  <p className="font-mono text-[11px] text-ink-muted">{c.category}</p>
+                </header>
                 {Array.from({ length: n }, (_, i) => {
                   const r = rows?.[i];
                   const { tier, points } = stageTier(c.id, i);
@@ -544,29 +565,32 @@ export const DeepCtfModule: React.FC = () => {
                   const state = !r ? 'sealed' : r.solved ? 'solved' : r.burned ? 'burned' : r.unlocked ? 'open' : 'sealed';
                   const tone =
                     state === 'solved'
-                      ? 'border-[#2c5a3e] bg-[#10291a] text-[#4ade80]'
+                      ? 'bg-sage-soft border border-sage'
                       : state === 'burned'
-                        ? 'border-[#6e2d27] bg-[#2a1412] text-[#ff9a8d]'
+                        ? 'bg-vermilion-soft border border-vermilion'
                         : state === 'open'
-                          ? 'border-[#36453a] bg-[#0f1511] text-white hover:border-[#f5a65b] hover:shadow-[0_0_24px_rgba(245,166,91,0.15)]'
-                          : 'border-[#1a221c] bg-[#0b0f0c] text-[#3f4a42]';
+                          ? 'bg-paper border border-ink hover:bg-paper-alt hover:border-vermilion'
+                          : 'bg-paper-alt border border-rule';
+                  const statusTone =
+                    state === 'solved' ? 'text-sage' : state === 'burned' ? 'text-vermilion' : state === 'open' ? 'text-sage' : 'text-ink-muted';
                   return (
                     <button
                       key={i}
+                      type="button"
                       disabled={!clickable}
                       onClick={() => r && setOpenTile({ chain: c.id, stage: r.stage })}
-                      className={`w-full rounded-xl border px-3 py-4 text-left transition ${tone} ${clickable ? 'cursor-pointer' : 'cursor-default'}`}
+                      className={`text-left p-3 rounded-none transition-colors flex flex-col justify-between min-h-[96px] ${tone} ${clickable ? 'cursor-pointer' : 'cursor-default'}`}
                     >
-                      <div className="flex items-baseline justify-between">
-                        <span className="text-xl font-bold">{points}</span>
-                        <span className={`text-[10px] uppercase tracking-wider ${state === 'sealed' ? '' : TIER_CLASS[tier].split(' ')[0]}`}>
-                          {tier}
-                        </span>
+                      <div className="flex items-center justify-between font-mono text-[11px] tabular-nums">
+                        <span className={`font-bold ${state === 'sealed' ? 'text-ink-muted' : 'text-ink'}`}>{points}</span>
+                        <span className="text-ink-muted">{TIER_LABEL[tier]}</span>
                       </div>
-                      <div className="mt-2 text-xs truncate">
+                      <div
+                        className={`my-1.5 leading-snug ${state === 'sealed' ? 'font-mono text-xs text-ink-muted tracking-widest' : 'font-headline text-xs font-semibold text-ink'}`}
+                      >
                         {state === 'sealed' ? '· · ·' : r!.title}
                       </div>
-                      <div className="mt-1 text-[10px] uppercase tracking-wider opacity-70">{state}</div>
+                      <div className={`font-mono text-[10px] uppercase tracking-wider font-semibold ${statusTone}`}>{state}</div>
                     </button>
                   );
                 })}
@@ -575,25 +599,28 @@ export const DeepCtfModule: React.FC = () => {
           })}
         </div>
 
-        <aside className="xl:col-span-3 rounded-2xl border border-[#1f2a22] bg-[#0b0f0c] p-5 h-fit">
-          <div className="text-xs tracking-[0.2em] text-[#8a978d] mb-4">STANDINGS</div>
+        <aside className="xl:col-span-3 bg-paper-alt border border-ink p-5 flex flex-col gap-4 h-fit">
+          <div className="flex items-center justify-between border-b border-rule pb-3">
+            <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-ink">Standings</h2>
+            <span className="font-mono text-[11px] text-ink-muted">SEASON IV</span>
+          </div>
           {board.length === 0 ? (
-            <p className="text-sm italic text-[#5d6a60]">No one has broken through yet.</p>
+            <p className="font-serif italic text-sm text-ink-muted leading-relaxed">No one has broken through yet.</p>
           ) : (
-            <ol className="space-y-1 text-sm">
+            <ol className="flex flex-col gap-1 font-mono text-xs">
               {board.slice(0, 25).map((r, i) => (
-                <li key={r.handle} className="flex justify-between border-b border-[#1a221c] py-1.5">
+                <li key={r.handle} className="flex justify-between border-b border-rule py-1.5">
                   <span>
-                    <span className="text-[#5d6a60] mr-2">{String(i + 1).padStart(2, '0')}</span>
+                    <span className="text-ink-muted mr-2">{String(i + 1).padStart(2, '0')}</span>
                     {r.handle}
                   </span>
-                  <span className="text-[#4ade80]">{r.solved}</span>
+                  <span className="text-sage font-semibold">{r.solved}</span>
                 </li>
               ))}
             </ol>
           )}
         </aside>
-      </div>
+      </section>
 
       {openTile && openRow && session && (
         <Panel
@@ -605,6 +632,6 @@ export const DeepCtfModule: React.FC = () => {
           onChanged={() => void refresh(session)}
         />
       )}
-    </section>
+    </div>
   );
 };
